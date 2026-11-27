@@ -1,0 +1,6 @@
+4
+a a b b
+c d d e
+c f g e
+h f g g
+a=3 b=7 c=5 d=5 e=5 f=4 g=7 h=4
