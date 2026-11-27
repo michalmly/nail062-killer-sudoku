@@ -1,0 +1,30 @@
+import sys
+
+
+def parse_instance(path):
+    with open(path) as f:
+        lines = [line.strip() for line in f]
+
+    n = int(lines[0])
+
+    cages = {}
+    for r in range(n):
+        names = lines[r+1].split()
+        for c, name in enumerate(names):
+            if name not in cages:
+                cages[name] = []
+            cages[name].append((r, c))
+
+    sums = {}
+    for item in lines[n+1].split():
+        name, value = item.split("=")
+        sums[name] = int(value)
+
+    return n, cages, sums
+
+
+if __name__ == "__main__":
+    n, cages, sums = parse_instance(sys.argv[1])
+    print("n =", n)
+    for name in cages:
+        print(name, "sum", sums[name], "cells", cages[name])
