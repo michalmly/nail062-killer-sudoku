@@ -28,6 +28,17 @@ def var(r, c, v, n):
     return (r * n * n) + (c * n) + (v + 1) - 1
 
 
+def cell_at_least_one(n):
+    clauses = []
+    for r in range(n):
+        for c in range(n):
+            clause = []
+            for v in range(1, n+1):
+                clause.append(var(r, c, v, n))
+            clauses.append(clause)
+    return clauses
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
