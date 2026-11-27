@@ -23,6 +23,11 @@ def parse_instance(path):
     return n, cages, sums
 
 
+def var(r, c, v, n):
+    # SAT variable for describng that cell (r, c) contains value v
+    return (r * n * n) + (c * n) + (v + 1) - 1
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
