@@ -24,7 +24,7 @@ def parse_instance(path):
 
 
 def var(r, c, v, n):
-    # SAT variable for describng that cell (r, c) contains value v
+    # SAT variable for describing that cell (r, c) contains value v
     return (r * n * n) + (c * n) + (v + 1) - 1
 
 
