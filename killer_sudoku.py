@@ -39,6 +39,16 @@ def cell_at_least_one(n):
     return clauses
 
 
+def cell_at_most_one(n):
+    clauses = []
+    for r in range(n):
+        for c in range(n):
+            for v1 in range(1, n + 1):
+                for v2 in range(v1 + 1, n + 1):
+                    clauses.append([-var(r, c, v1, n), -var(r, c, v2, n)])
+    return clauses
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
