@@ -49,8 +49,17 @@ def cell_at_most_one(n):
     return clauses
 
 
+def write_dimacs(clauses, num_vars, path):
+    with open(path, "w") as f:
+        f.write(f"p cnf {num_vars} {len(clauses)}\n")
+        for clause in clauses:
+            f.write(" ".join(str(x) for x in clause) + " 0\n")
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
     for name in cages:
         print(name, "sum", sums[name], "cells", cages[name])
+    clauses = cell_at_least_one(n) + cell_at_most_one(n)
+    write_dimacs(clauses, n ** 3, "formula.cnf")
