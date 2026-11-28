@@ -173,6 +173,9 @@ if __name__ == "__main__":
     clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n) + block_at_most_one(n) + cage_at_most_one(cages, n) + cage_sum(cages, sums, n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
     model = solve("formula.cnf")
-    grid = decode_model(model, n)
-    for row in grid:
-        print(row)
+    if model is None:
+        print("UNSAT")
+    else:
+        grid = decode_model(model, n)
+        for row in grid:
+            print(row)
