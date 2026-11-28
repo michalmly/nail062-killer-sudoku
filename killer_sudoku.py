@@ -80,6 +80,16 @@ def decode_var(x, n):
     return r, c, v
 
 
+def decode_model(model, n):
+    grid = [[0] * n for i in range(n)]
+    for x in model:
+        if x > 0:
+            r, c, v = decode_var(x, n)
+            grid[r][c] = v
+
+    return grid
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
@@ -88,4 +98,6 @@ if __name__ == "__main__":
     clauses = cell_at_least_one(n) + cell_at_most_one(n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
     model = solve("formula.cnf")
-    print(model)
+    grid = decode_model(model, n)
+    for row in grid:
+        print(row)
