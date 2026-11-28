@@ -1,5 +1,5 @@
-import sys
 import subprocess
+import argparse
 
 def parse_instance(path):
     with open(path) as f:
@@ -166,7 +166,11 @@ def decode_model(model, n):
 
 
 if __name__ == "__main__":
-    n, cages, sums = parse_instance(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Killer Sudoku solver using Glucose")
+    parser.add_argument("instance", help="path to the instance file")
+    args = parser.parse_args()
+
+    n, cages, sums = parse_instance(args.instance)
     print("n =", n)
     for name in cages:
         print(name, "sum", sums[name], "cells", cages[name])
