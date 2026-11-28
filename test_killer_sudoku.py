@@ -21,11 +21,27 @@ def test_parse():
     assert cages["g"] == [(2, 2), (3, 2), (3, 3)]
     assert sums["g"] == 7
 
+def test_at_least_one():
+    clauses = cell_at_least_one(4)
+    assert len(clauses) == 16
+    assert clauses[0] == [1, 2, 3, 4]
+    assert len(cell_at_least_one(9)) == 81
 
-# tests todo: test_at_least_one, test_at_most_one
+def test_at_most_one():
+    clauses = cell_at_most_one(4)
+    assert len(clauses) == 96
+    assert len(cell_at_most_one(9)) == 2916
+    assert [-1, -2] in clauses
+    assert [-1, -3] in clauses
+    assert [-1, -4] in clauses
+    assert [-2, -3] in clauses
+    assert [-2, -4] in clauses
+    assert [-3, -4] in clauses
 
 
 if __name__ == "__main__":
     test_var()
     test_parse()
+    test_at_least_one()
+    test_at_most_one()
     print("all tests passed")
