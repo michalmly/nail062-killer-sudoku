@@ -134,7 +134,7 @@ def write_dimacs(clauses, num_vars, path):
 def solve(cnf_path):
     result = subprocess.run(["glucose", "-model", cnf_path], capture_output=True, text=True)
     if result.returncode == 20:
-        return None
+        return None, result.stdout
 
     model = []
     for line in result.stdout.splitlines():
@@ -142,7 +142,7 @@ def solve(cnf_path):
             for x in line.split()[1:]:
                 if x != "0":
                     model.append(int(x))
-    return model
+    return model, result.stdout
 
 
 def decode_var(x, n):
@@ -168,6 +168,8 @@ def decode_model(model, n):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Killer Sudoku solver using Glucose")
     parser.add_argument("instance", help="path to the instance file")
+    parser.add_argument("--print-cnf", action="store_true", help="print the CNF formula in DIMACS format")
+    parser.add_argument("--stats", action="store_true", help="print solver statistics")
     args = parser.parse_args()
 
     n, cages, sums = parse_instance(args.instance)
@@ -176,7 +178,18 @@ if __name__ == "__main__":
         print(name, "sum", sums[name], "cells", cages[name])
     clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n) + block_at_most_one(n) + cage_at_most_one(cages, n) + cage_sum(cages, sums, n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
-    model = solve("formula.cnf")
+
+    if args.print_cnf:
+        with open("formula.cnf") as f:
+            print(f.read())
+
+    model, output = solve("formula.cnf")
+
+    if args.stats:
+        for line in output.splitlines():
+            if not line.startswith("v "):
+                print(line)
+
     if model is None:
         print("UNSAT")
     else:
