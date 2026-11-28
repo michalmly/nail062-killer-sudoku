@@ -70,6 +70,16 @@ def solve(cnf_path):
     return model
 
 
+def decode_var(x, n):
+    k = x - 1
+    cell = k // n
+    v = (k % n) + 1
+    r = cell // n
+    c = cell % n
+
+    return r, c, v
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
