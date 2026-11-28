@@ -49,6 +49,26 @@ def cell_at_most_one(n):
     return clauses
 
 
+def row_at_most_one(n):
+    clauses = []
+    for r in range(n):
+        for v in range(1, n + 1):
+            for c1 in range(n):
+                for c2 in range(c1 + 1, n):
+                    clauses.append([-var(r, c1, v, n), -var(r, c2, v, n)])
+    return clauses
+
+
+def col_at_most_one(n):
+    clauses = []
+    for c in range(n):
+        for v in range(1, n + 1):
+            for r1 in range(n):
+                for r2 in range(r1 + 1, n):
+                    clauses.append([-var(r1, c, v, n), -var(r2, c, v, n)])
+    return clauses
+
+
 def write_dimacs(clauses, num_vars, path):
     with open(path, "w") as f:
         f.write(f"p cnf {num_vars} {len(clauses)}\n")
@@ -95,7 +115,7 @@ if __name__ == "__main__":
     print("n =", n)
     for name in cages:
         print(name, "sum", sums[name], "cells", cages[name])
-    clauses = cell_at_least_one(n) + cell_at_most_one(n)
+    clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
     model = solve("formula.cnf")
     grid = decode_model(model, n)
