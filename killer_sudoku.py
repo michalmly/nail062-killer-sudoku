@@ -165,6 +165,29 @@ def decode_model(model, n):
     return grid
 
 
+def print_grid(grid, n):
+    b = int(n ** 0.5)
+    width = len(str(n))
+    for r in range(n):
+        row = ""
+        for c in range(n):
+            if c > 0 and c % b == 0:
+                row += "| "
+            row += str(grid[r][c]).rjust(width) + " "
+        row = row.strip()
+
+        if r > 0 and r % b == 0:
+            line = ""
+            for ch in row:
+                if ch == "|":
+                    line += "+"
+                else:
+                    line += "-"
+            print(line)
+
+        print(row)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Killer Sudoku solver using Glucose")
     parser.add_argument("instance", help="path to the instance file")
@@ -173,9 +196,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     n, cages, sums = parse_instance(args.instance)
-    print("n =", n)
-    for name in cages:
-        print(name, "sum", sums[name], "cells", cages[name])
     clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n) + block_at_most_one(n) + cage_at_most_one(cages, n) + cage_sum(cages, sums, n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
 
@@ -194,5 +214,4 @@ if __name__ == "__main__":
         print("UNSAT")
     else:
         grid = decode_model(model, n)
-        for row in grid:
-            print(row)
+        print_grid(grid, n)
