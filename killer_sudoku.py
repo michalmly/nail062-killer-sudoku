@@ -1,5 +1,5 @@
 import sys
-
+import subprocess
 
 def parse_instance(path):
     with open(path) as f:
@@ -56,6 +56,20 @@ def write_dimacs(clauses, num_vars, path):
             f.write(" ".join(str(x) for x in clause) + " 0\n")
 
 
+def solve(cnf_path):
+    result = subprocess.run(["glucose", "-model", cnf_path], capture_output=True, text=True)
+    if result.returncode == 20:
+        return None
+
+    model = []
+    for line in result.stdout.splitlines():
+        if line.startswith("v "):
+            for x in line.split()[1:]:
+                if x != "0":
+                    model.append(int(x))
+    return model
+
+
 if __name__ == "__main__":
     n, cages, sums = parse_instance(sys.argv[1])
     print("n =", n)
@@ -63,3 +77,5 @@ if __name__ == "__main__":
         print(name, "sum", sums[name], "cells", cages[name])
     clauses = cell_at_least_one(n) + cell_at_most_one(n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
+    model = solve("formula.cnf")
+    print(model)
