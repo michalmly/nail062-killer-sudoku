@@ -98,6 +98,32 @@ def at_most_once(cells, n):
     return clauses
 
 
+def all_combinations(k, n):
+    if k == 0:
+        return [[]]
+    result = []
+    for rest in all_combinations(k - 1, n):
+        for v in range(1, n + 1):
+            result.append([v] + rest)
+    return result
+
+
+def cage_sum(cages, sums, n):
+    clauses = []
+    for name in cages:
+        cells = cages[name]
+        target = sums[name]
+        for combo in all_combinations(len(cells), n):
+            if sum(combo) != target:
+                clause = []
+                for i in range(len(cells)):
+                    r, c = cells[i]
+                    v = combo[i]
+                    clause.append(-var(r, c, v, n))
+                clauses.append(clause)
+    return clauses
+
+
 def write_dimacs(clauses, num_vars, path):
     with open(path, "w") as f:
         f.write(f"p cnf {num_vars} {len(clauses)}\n")
@@ -144,7 +170,7 @@ if __name__ == "__main__":
     print("n =", n)
     for name in cages:
         print(name, "sum", sums[name], "cells", cages[name])
-    clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n) + block_at_most_one(n) + cage_at_most_one(cages, n)
+    clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n) + block_at_most_one(n) + cage_at_most_one(cages, n) + cage_sum(cages, sums, n)
     write_dimacs(clauses, n ** 3, "formula.cnf")
     model = solve("formula.cnf")
     grid = decode_model(model, n)
