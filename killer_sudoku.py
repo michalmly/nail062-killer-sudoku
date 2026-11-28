@@ -52,20 +52,16 @@ def cell_at_most_one(n):
 def row_at_most_one(n):
     clauses = []
     for r in range(n):
-        for v in range(1, n + 1):
-            for c1 in range(n):
-                for c2 in range(c1 + 1, n):
-                    clauses.append([-var(r, c1, v, n), -var(r, c2, v, n)])
+        cells = [(r, c) for c in range(n)]
+        clauses += at_most_once(cells, n)
     return clauses
 
 
 def col_at_most_one(n):
     clauses = []
     for c in range(n):
-        for v in range(1, n + 1):
-            for r1 in range(n):
-                for r2 in range(r1 + 1, n):
-                    clauses.append([-var(r1, c, v, n), -var(r2, c, v, n)])
+        cells = [(r, c) for r in range(n)]
+        clauses += at_most_once(cells, n)
     return clauses
 
 
@@ -79,13 +75,7 @@ def block_at_most_one(n):
                 for c in range(bc * b, (bc + 1) * b):
                     cells.append((r, c))
 
-            for v in range(1, n + 1):
-                for i in range(len(cells)):
-                    for j in range(i + 1, len(cells)):
-                        r1, c1 = cells[i]
-                        r2, c2 = cells[j]
-                        clauses.append([-var(r1, c1, v, n), -var(r2, c2, v, n)])
-
+            clauses += at_most_once(cells, n)
     return clauses
 
 
@@ -93,13 +83,20 @@ def cage_at_most_one(cages, n):
     clauses = []
     for name in cages:
         cells = cages[name]
-        for v in range(1, n + 1):
-            for i in range(len(cells)):
-                for j in range(i + 1, len(cells)):
-                    r1, c1 = cells[i]
-                    r2, c2 = cells[j]
-                    clauses.append([-var(r1, c1, v, n), -var(r2, c2, v, n)])
+        clauses += at_most_once(cells, n)
     return clauses
+
+
+def at_most_once(cells, n):
+    clauses = []
+    for v in range(1, n + 1):
+        for i in range(len(cells)):
+            for j in range(i + 1, len(cells)):
+                r1, c1 = cells[i]
+                r2, c2 = cells[j]
+                clauses.append([-var(r1, c1, v, n), -var(r2, c2, v, n)])
+    return clauses
+
 
 def write_dimacs(clauses, num_vars, path):
     with open(path, "w") as f:
