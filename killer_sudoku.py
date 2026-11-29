@@ -174,7 +174,7 @@ def print_grid(grid, n):
             if c > 0 and c % b == 0:
                 row += "| "
             row += str(grid[r][c]).rjust(width) + " "
-        row = row.strip()
+        row = row.rstrip()
 
         if r > 0 and r % b == 0:
             line = ""
