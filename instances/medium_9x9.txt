@@ -1,0 +1,11 @@
+9
+j j j j h h aa aa d
+c c c a h v v d d
+ad f f a s b b r d
+ad f k a s z b r r
+i i k a ag g x m ac
+t i i e n g g m ac
+l l af e n g q m ac
+y y y e o o q u u
+ae p p e w o ab u u
+a=22 b=13 c=14 d=18 e=14 f=16 g=22 h=12 i=28 j=19 k=11 l=13 m=12 n=12 o=16 p=3 q=9 r=14 s=12 t=1 u=23 v=9 w=6 x=6 y=16 z=5 aa=14 ab=4 ac=17 ad=10 ae=9 af=4 ag=1
