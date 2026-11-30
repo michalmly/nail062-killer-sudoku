@@ -1,6 +1,7 @@
 import subprocess
 import argparse
 
+# reads n, cells of every cage and cage sums from the instance file
 def parse_instance(path):
     with open(path) as f:
         lines = [line.strip() for line in f]
@@ -28,6 +29,7 @@ def var(r, c, v, n):
     return (r * n * n) + (c * n) + (v + 1) - 1
 
 
+# every cell has at least one value
 def cell_at_least_one(n):
     clauses = []
     for r in range(n):
@@ -39,6 +41,7 @@ def cell_at_least_one(n):
     return clauses
 
 
+# every cell has at most one value
 def cell_at_most_one(n):
     clauses = []
     for r in range(n):
@@ -49,6 +52,7 @@ def cell_at_most_one(n):
     return clauses
 
 
+# no value twice in a row
 def row_at_most_one(n):
     clauses = []
     for r in range(n):
@@ -57,6 +61,7 @@ def row_at_most_one(n):
     return clauses
 
 
+# no value twice in a column
 def col_at_most_one(n):
     clauses = []
     for c in range(n):
@@ -65,6 +70,7 @@ def col_at_most_one(n):
     return clauses
 
 
+# no value twice in a block
 def block_at_most_one(n):
     b = int(n**0.5)
     clauses = []
@@ -79,6 +85,7 @@ def block_at_most_one(n):
     return clauses
 
 
+# no value twice in a cage
 def cage_at_most_one(cages, n):
     clauses = []
     for name in cages:
@@ -87,6 +94,7 @@ def cage_at_most_one(cages, n):
     return clauses
 
 
+# each value at most once in the given cells
 def at_most_once(cells, n):
     clauses = []
     for v in range(1, n + 1):
@@ -98,6 +106,7 @@ def at_most_once(cells, n):
     return clauses
 
 
+# all sets of k different values from start to n
 def subsets(k, n, start=1):
     if k == 0:
         return [[]]
@@ -108,16 +117,19 @@ def subsets(k, n, start=1):
     return result
 
 
+# cage sums using allowed sets, helper variables start at next_var
 def cage_sum_sets(cages, sums, n, next_var):
     clauses = []
     for name in cages:
         cells = cages[name]
         target = sums[name]
+        # sets of values with the right sum
         allowed = []
         for subset in subsets(len(cells), n):
             if sum(subset) == target:
                 allowed.append(subset)
 
+        # helper variable y means the cage uses this set
         options = []
         for subset in allowed:
             y = next_var
@@ -129,15 +141,18 @@ def cage_sum_sets(cages, sums, n, next_var):
                     clause.append(var(r, c, v, n))
                 clauses.append(clause)
 
+        # no set has the right sum so the instance is unsat
         if not options:
             clauses.append([next_var])
             clauses.append([-next_var])
             next_var += 1
         else:
+            # at least one set is used
             clauses.append(options)
     return clauses, next_var
 
 
+# writes the clauses to a file in DIMACS CNF format
 def write_dimacs(clauses, num_vars, path):
     with open(path, "w") as f:
         f.write(f"p cnf {num_vars} {len(clauses)}\n")
@@ -145,6 +160,7 @@ def write_dimacs(clauses, num_vars, path):
             f.write(" ".join(str(x) for x in clause) + " 0\n")
 
 
+# runs glucose, returns the model (None if unsat) and the glucose output
 def solve(cnf_path):
     result = subprocess.run(["glucose", "-model", cnf_path], capture_output=True, text=True)
     if result.returncode == 20:
@@ -152,6 +168,7 @@ def solve(cnf_path):
 
     model = []
     for line in result.stdout.splitlines():
+        # the model is on lines starting with v
         if line.startswith("v "):
             for x in line.split()[1:]:
                 if x != "0":
@@ -159,6 +176,7 @@ def solve(cnf_path):
     return model, result.stdout
 
 
+# opposite of var, variable number back to (r, c, v)
 def decode_var(x, n):
     k = x - 1
     cell = k // n
@@ -169,6 +187,7 @@ def decode_var(x, n):
     return r, c, v
 
 
+# fills the grid from true variables, helper variables are skipped
 def decode_model(model, n):
     grid = [[0] * n for i in range(n)]
     for x in model:
@@ -179,6 +198,7 @@ def decode_model(model, n):
     return grid
 
 
+# prints the grid with lines between blocks
 def print_grid(grid, n):
     b = int(n ** 0.5)
     width = len(str(n))
@@ -190,6 +210,7 @@ def print_grid(grid, n):
             row += str(grid[r][c]).rjust(width) + " "
         row = row.rstrip()
 
+        # horizontal line made from the row, | becomes + and the rest becomes -
         if r > 0 and r % b == 0:
             line = ""
             for ch in row:
@@ -210,6 +231,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     n, cages, sums = parse_instance(args.instance)
+
+    # sudoku rules, cages and cage sums
     clauses = cell_at_least_one(n) + cell_at_most_one(n) + row_at_most_one(n) + col_at_most_one(n) + block_at_most_one(n) + cage_at_most_one(cages, n)
     sum_clauses, next_var = cage_sum_sets(cages, sums, n, n ** 3 + 1)
     clauses += sum_clauses
@@ -221,6 +244,7 @@ if __name__ == "__main__":
 
     model, output = solve("formula.cnf")
 
+    # glucose output without the model line
     if args.stats:
         for line in output.splitlines():
             if not line.startswith("v "):
