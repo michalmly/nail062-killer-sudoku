@@ -1,0 +1,18 @@
+16
+ax ax ax j j ch g g g bz p br c c f f
+ax ac ac ac ah bj bj g p p p br ao a a f
+av be be ac ah bu bu g bo bo b br ao a cb f
+av d d bm ah bx k k b b b at at at cb bi
+av au au ad ah ah ba ba e e ca ca at cf bi bi
+bw bw au ad ay bs am am t ab ab ca by by by bq
+bw r z ad ay n am t t ab ab aj aj bl by bq
+q r z bh bh n n n t t af aj aj bl x x
+q r r bh bh s s s aq aq af bp bk bk x bc
+bd bd bd bn bn s s v v aq aq bp ai bt bc bc
+ci bg bg bg aa aa aa v v az az ai ai bt y bc
+ci as cd bg ar ar ar an v az i i ai y y y
+bf as l l l ar ar an an i i i ai m ap bv
+bf o o o bb bb w an an ae ae m m m ap bv
+cj o o ce bb bb w w u u ae ae m al ap ap
+aw aw aw ak ak h h h ag u cc cc al al al cg
+a=31 b=26 c=9 d=25 e=12 f=34 g=50 h=19 i=52 j=28 k=9 l=36 m=46 n=19 o=47 p=37 q=13 r=37 s=46 t=51 u=25 v=47 w=35 x=11 y=35 z=20 aa=19 ab=28 ac=39 ad=17 ae=33 af=28 ag=11 ah=43 ai=47 aj=35 ak=19 al=33 am=28 an=31 ao=10 ap=37 aq=15 ar=33 as=16 at=34 au=16 av=17 aw=16 ax=30 ay=10 az=28 ba=26 bb=46 bc=29 bd=24 be=8 bf=23 bg=32 bh=39 bi=15 bj=26 bk=24 bl=17 bm=9 bn=9 bo=26 bp=17 bq=18 br=26 bs=10 bt=14 bu=15 bv=17 bw=32 bx=14 by=40 bz=5 ca=25 cb=24 cc=9 cd=5 ce=11 cf=14 cg=15 ch=9 ci=29 cj=1
