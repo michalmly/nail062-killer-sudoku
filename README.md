@@ -10,11 +10,11 @@ Killer Sudoku je normální sudoku, ke kterému jsou navíc klece se součty.
 
 Vstup:
 - velikost mřížky $n = b^2$ pro nějaké přirozené b, bloky mají velikost $b \times b$
-- buňky $(r, c)$, kde $r, c \in \{0, \dots, n-1\}$
+- buňky $(r, c)$, kde $r, c \in \lbrace 0, \dots, n-1\rbrace$
 - rozdělení buněk na klece $K_1, \dots, K_m$, každá buňka je v právě jedné kleci
 - ke každé kleci $K_j$ její součet $s_j$
 
-Řešení je vyplnění každé buňky číslem $g(r, c) \in \{1, \dots, n\}$ tak, aby:
+Řešení je vyplnění každé buňky číslem $g(r, c) \in \lbrace 1, \dots, n\rbrace$ tak, aby:
 
 1. v každém řádku byla čísla různá
 2. v každém sloupci byla čísla různá
@@ -72,7 +72,7 @@ Klauzule "každé číslo je v řádku alespoň jednou" nepotřebuju. Řádek m�
 Stejně jako u řádků, zavolám `at_most_once` na buňky klece.
 
 #### Součet
-Tohle nejde zapsat jako "ne obě zároveň". Čísla se v kleci neopakují a u součtu nezáleží na pořadí, takže stačí znát množiny čísel se správným součtem. Třeba klec 2 buněk se součtem 5 ve 4x4 může mít jen $\{1, 4\}$ nebo $\{2, 3\}$.
+Tohle nejde zapsat jako "ne obě zároveň". Čísla se v kleci neopakují a u součtu nezáleží na pořadí, takže stačí znát množiny čísel se správným součtem. Třeba klec 2 buněk se součtem 5 ve 4x4 může mít jen $\lbrace 1, 4\rbrace$ nebo $\lbrace 2, 3\rbrace$.
 
 Pro každou klec s q buňkami najdu všechny množiny q různých čísel z 1 až n se správným součtem (funkce `subsets`). Pro každou takovou množinu A přidám novou pomocnou proměnnou $y_A$ = "klec používá množinu A". Pomocné proměnné mají čísla od $n^3 + 1$ dál, aby se nepletly s $p^{v}_{r,c}$.
 
@@ -82,7 +82,7 @@ Pak přidám klauzule:
 
 $$\lnot y_A \lor p^{v_1}_{r,c} \lor \dots \lor p^{v_q}_{r,c}$$
 
-kde $A = \{v_1, \dots, v_q\}$
+kde $A = \lbrace v_1, \dots, v_q\rbrace$
 
 - klec používá alespoň jednu z povolených množin $A_1, \dots, A_t$:
 
@@ -90,13 +90,13 @@ $$y_{A_1} \lor y_{A_2} \lor \dots \lor y_{A_t}$$
 
 Tohle nám stačí, protože když klec používá A, mají všechny její buňky čísla z A, a protože se čísla v kleci neopakují a A má stejně prvků jako klec buněk, jsou v kleci přesně čísla z A, takže součet sedí.
 
-Příklad: klec `c` z `small_sat.txt` má buňky (1,0) a (2,0) a součet 5. Povolené množiny jsou $\{1, 4\}$ a $\{2, 3\}$, takže vzniknou 2 pomocné proměnné a 5 klauzulí:
+Příklad: klec `c` z `small_sat.txt` má buňky (1,0) a (2,0) a součet 5. Povolené množiny jsou $\lbrace 1, 4\rbrace$ a $\lbrace 2, 3\rbrace$, takže vzniknou 2 pomocné proměnné a 5 klauzulí:
 
-$$\lnot y_{\{1,4\}} \lor p^{1}_{1,0} \lor p^{4}_{1,0} \qquad \lnot y_{\{1,4\}} \lor p^{1}_{2,0} \lor p^{4}_{2,0}$$
+$$\lnot y_{\lbrace 1,4\rbrace} \lor p^{1}_{1,0} \lor p^{4}_{1,0} \qquad \lnot y_{\lbrace 1,4\rbrace} \lor p^{1}_{2,0} \lor p^{4}_{2,0}$$
 
-$$\lnot y_{\{2,3\}} \lor p^{2}_{1,0} \lor p^{3}_{1,0} \qquad \lnot y_{\{2,3\}} \lor p^{2}_{2,0} \lor p^{3}_{2,0}$$
+$$\lnot y_{\lbrace 2,3\rbrace} \lor p^{2}_{1,0} \lor p^{3}_{1,0} \qquad \lnot y_{\lbrace 2,3\rbrace} \lor p^{2}_{2,0} \lor p^{3}_{2,0}$$
 
-$$y_{\{1,4\}} \lor y_{\{2,3\}}$$
+$$y_{\lbrace 1,4\rbrace} \lor y_{\lbrace 2,3\rbrace}$$
 
 Když klec nemá žádnou povolenou množinu (např. 2 buňky se součtem 20 ve 4x4), přidám novou proměnnou z a klauzule z a $\lnot z$, takže výsledek je rovnou nesplnitelný.
 
