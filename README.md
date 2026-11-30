@@ -42,7 +42,7 @@ $$\mathrm{var}(r, c, v) = r \cdot n^2 + c \cdot n + v$$
 
 Funguje to jako počítadlo: nejrychleji se mění v, pak sloupec, pak řádek. Vyjdou čísla 1 až $n^3$.
 
-Dekódování (`decode_var`) je opačný převod. Od čísla proměnné odečtu 1 a pak pomocí celočíselného dělení a zbytku po dělení n dostanu zpátky v, sloupec a řádek. Z modelu od Glucose beru jen kladné proměnné, teda ty, co jsou pravda.
+Dekódování (`decode_var`) je opačný převod. Od čísla proměnné odečtu 1 a pak pomocí celočíselného dělení a zbytku po dělení n dostanu zpátky v, sloupec a řádek. Z modelu od Glucose beru jen kladné proměnné, teda ty, co jsou pravda, a jen čísla 1 až $n^3$ (vyšší čísla jsou pomocné proměnné pro součty, viz dál).
 
 ### Buňky
 
@@ -72,31 +72,55 @@ Klauzule "každé číslo je v řádku alespoň jednou" nepotřebuju. Řádek m�
 Stejně jako u řádků, zavolám `at_most_once` na buňky klece.
 
 #### Součet
-Tohle nejde zapsat jako "ne obě zároveň". Udělal jsem to nejjednodušeji: pro klec s q buňkami projdu všechny možné q-tice čísel a každou, která má špatný součet, zakážu jednou klauzulí. Pro buňky $(r_1, c_1), \dots, (r_q, c_q)$ a q-tici $(v_1, \dots, v_q)$ se špatným součtem:
+Tohle nejde zapsat jako "ne obě zároveň". Čísla se v kleci neopakují a u součtu nezáleží na pořadí, takže stačí znát množiny čísel se správným součtem. Třeba klec 2 buněk se součtem 5 ve 4x4 může mít jen $\{1, 4\}$ nebo $\{2, 3\}$.
 
-$$\lnot p^{v_1}_{r_1,c_1} \lor \lnot p^{v_2}_{r_2,c_2} \lor \dots \lor \lnot p^{v_q}_{r_q,c_q}$$
+Pro každou klec s q buňkami najdu všechny množiny q různých čísel z 1 až n se správným součtem (funkce `subsets`). Pro každou takovou množinu A přidám novou pomocnou proměnnou $y_A$ = "klec používá množinu A". Pomocné proměnné mají čísla od $n^3 + 1$ dál, aby se nepletly s $p^{v}_{r,c}$.
 
-To znamená "není pravda, že buňky mají zároveň přesně tahle čísla". Když zakážu všechny špatné q-tice, zbydou jen ty se správným součtem.
+Pak přidám klauzule:
 
-Příklad: klec se 2 buňkami a součtem 3 ve 4x4 má $4 \cdot 4 = 16$ dvojic, správný součet mají jen $(1,2)$ a $(2,1)$, takže vznikne 14 klauzulí.
+- když klec používá A, má každá buňka $(r, c)$ klece číslo z A:
+
+$$\lnot y_A \lor p^{v_1}_{r,c} \lor \dots \lor p^{v_q}_{r,c}$$
+
+kde $A = \{v_1, \dots, v_q\}$
+
+- klec používá alespoň jednu z povolených množin $A_1, \dots, A_t$:
+
+$$y_{A_1} \lor y_{A_2} \lor \dots \lor y_{A_t}$$
+
+Tohle nám stačí, protože když klec používá A, mají všechny její buňky čísla z A, a protože se čísla v kleci neopakují a A má stejně prvků jako klec buněk, jsou v kleci přesně čísla z A, takže součet sedí.
+
+Příklad: klec `c` z `small_sat.txt` má buňky (1,0) a (2,0) a součet 5. Povolené množiny jsou $\{1, 4\}$ a $\{2, 3\}$, takže vzniknou 2 pomocné proměnné a 5 klauzulí:
+
+$$\lnot y_{\{1,4\}} \lor p^{1}_{1,0} \lor p^{4}_{1,0} \qquad \lnot y_{\{1,4\}} \lor p^{1}_{2,0} \lor p^{4}_{2,0}$$
+
+$$\lnot y_{\{2,3\}} \lor p^{2}_{1,0} \lor p^{3}_{1,0} \qquad \lnot y_{\{2,3\}} \lor p^{2}_{2,0} \lor p^{3}_{2,0}$$
+
+$$y_{\{1,4\}} \lor y_{\{2,3\}}$$
+
+Když klec nemá žádnou povolenou množinu (např. 2 buňky se součtem 20 ve 4x4), přidám novou proměnnou z a klauzule z a $\lnot z$, takže výsledek je rovnou nesplnitelný.
+
+S pomocnými proměnnými už to není stejná formule jako bez nich, ale je splnitelná právě tehdy, když má instance řešení, a pomocné proměnné při dekódování ignoruju.
 
 ### Velikost
 
-Pro `small_sat.txt` (4x4) vyjde 568 klauzulí:
+Pro `small_sat.txt` (4x4) vyjde 75 proměnných (64 + 11 pomocných) a 466 klauzulí:
 
 - buňka alespoň jedno číslo: 16
 - buňka nejvýše jedno číslo: 96
 - řádky, sloupce, bloky: 3 x 96 = 288
 - klece bez opakování: 36
-- součty: 132
-
-Problém jsou součty. Klec s q buňkami má $n^q$ možných q-tic, takže počet klauzulí roste hrozně rychle. Klec 6 buněk ve 9x9 dá $9^6 = 531\,441$ q-tic. Víc v experimentech.
+- součty: 30
 
 ### Alternativy
 
-#### Součet přes povolené množiny
+#### Původní kódování součtu (zakázané q-tice)
 
-Čísla se v kleci neopakují a u součtu nezáleží na pořadí, takže stačí znát množiny čísel se správným součtem. Třeba klec 3 buněk se součtem 7 ve 4x4 může mít jen $\{1, 2, 4\}$. Takových množin je mnohem méně než $n^q$. Pro každou množinu by se přidala pomocná proměnná "klec používá tuhle množinu" a klauzule, že aspoň jedna množina platí a že když platí, mají buňky čísla z ní. Tohle jsem neimplementoval.
+Nejdřív jsem součty kódoval nejjednodušeji: pro klec s q buňkami jsem prošel všechny možné q-tice čísel a každou, která má špatný součet, jsem zakázal jednou klauzulí. Pro buňky $(r_1, c_1), \dots, (r_q, c_q)$ a q-tici $(v_1, \dots, v_q)$ se špatným součtem:
+
+$$\lnot p^{v_1}_{r_1,c_1} \lor \lnot p^{v_2}_{r_2,c_2} \lor \dots \lor \lnot p^{v_q}_{r_q,c_q}$$
+
+To znamená "není pravda, že buňky mají zároveň přesně tahle čísla". Nepotřebuje to žádné pomocné proměnné, ale klec s q buňkami má $n^q$ možných q-tic, takže počet klauzulí roste hrozně rychle (klec 6 buněk ve 9x9 dá $9^6 = 531\,441$ q-tic). Pro `small_sat.txt` to bylo 132 klauzulí na součty místo 30. Kvůli tomu jsem přešel na množiny, viz experimenty. Tahle verze je v historii repa (commit `Add documentation`).
 
 #### Klauzule "alespoň jednou" pro řádky, sloupce a bloky
 
@@ -129,7 +153,7 @@ Přepínače:
 - `--stats` - vypíše výstup Glucose (statistiky), kromě řádku s modelem
 - `-h` - nápověda
 
-CNF se ukládá do `formula.cnf` v aktuální složce. U velkých instancí může mít stovky MB.
+CNF se ukládá do `formula.cnf` v aktuální složce.
 
 ### Formát vstupu
 
@@ -187,7 +211,8 @@ Testuje číslování proměnných, parser a klauzule pro buňky.
 | `small_sat.txt` | 4x4 | 8 | splnitelná |
 | `small_unsat.txt` | 4x4 | 8 | nesplnitelná |
 | `medium_9x9.txt` | 9x9 | 33 | splnitelná, z generátoru (klece 2-4, seed 1) |
-| `hard_9x9.txt` | 9x9 | 22 | splnitelná, z generátoru (klece 2-6, seed 3), běží přes 10 s |
+| `hard_9x9.txt` | 9x9 | 22 | splnitelná, z generátoru (klece 2-6, seed 3), těžká jen pro původní kódování |
+| `hard_16x16.txt` | 16x16 | 88 | splnitelná, z generátoru (klece 2-5, seed 5), běží přes 10 s |
 
 `small_sat.txt` má řešení:
 
@@ -199,33 +224,37 @@ Testuje číslování proměnných, parser a klauzule pro buňky.
 4 3 | 2 1
 ```
 
-Dá se zkontrolovat ručně, např. klec `a` je 1 + 2 = 3, klec `g` je 4 + 2 + 1 = 7.
-
 `small_unsat.txt` - stejné klece, jen klec `b` má součet 4 místo 7. Klece `a` a `b` jsou obě v prvním řádku. Klec `a` (součet 3) musí mít čísla 1 a 2, klec `b` (součet 4) musí mít 1 a 3 (2 + 2 nejde, čísla se v kleci neopakují). Obě by potřebovaly jedničku ve stejném řádku, takže řešení neexistuje.
+
+`hard_9x9.txt` a `hard_16x16.txt` viz experimenty.
 
 ## 5. Experimenty
 
-Instance z generátoru, 9x9, různé velikosti klecí a seedy. "Glucose CPU" je `CPU time` z `--stats`, "celkem" je celý běh skriptu.
+Instance jsou z generátoru, různé velikosti mřížky, velikosti klecí a seedy. Glucose CPU je `CPU time` z `--stats`, celkem je celý běh skriptu. Měřeno na MacBooku.
 
-| klece | seed | klauzulí | `formula.cnf` | Glucose CPU | celkem |
-|---|---|---|---|---|---|
-| 2-6 | 1 | 2 226 882 | 68 MB | 7.2 s | 10.4 s |
-| 2-6 | 2 | 667 788 | 20 MB | 0.4 s | 1.2 s |
-| 2-6 | 3 | 3 172 405 | 97 MB | 11.4 s | 16.2 s |
-| 2-7 | 1 | 2 275 757 | 69 MB | 6.2 s | 9.4 s |
-| 2-7 | 2 | 10 323 304 | 333 MB | 1.1 s | 17.1 s |
-| 2-7 | 3 | 7 687 271 | 260 MB | 3.9 s | 15.3 s |
-| 3-6 | 1 | 1 771 568 | 53 MB | 5.8 s | 8.2 s |
-| 3-6 | 2 | 369 758 | 9 MB | 0.7 s | 1.1 s |
-| 3-6 | 3 | 1 996 033 | 60 MB | 2.5 s | 5.1 s |
-| 3-7 | 1 | 12 190 094 | 429 MB | 7.0 s | 26.3 s |
-| 3-7 | 2 | 9 837 196 | 358 MB | 1.5 s | 17.0 s |
-| 3-7 | 3 | 15 268 442 | 536 MB | 2.4 s | 27.5 s |
+### Původní kódování (zakázané q-tice)
 
-Pro porovnání `medium_9x9.txt` (klece 2-4) má 62 447 klauzulí a Glucose ji vyřeší za 0.04 s. 16x16 s klecemi 2-4 má 1.44 milionu klauzulí a trvá asi 5 s, s klecemi 3-5 se CNF nestihla vygenerovat ani za 10 minut.
+Na 12 instancích 9x9 (klece 2-6 až 3-7, seedy 1-3) mělo původní kódování 0.4 až 15 milionů klauzulí, `formula.cnf` až 536 MB a celý běh trval až 27 s. U `hard_9x9.txt` Glucose z 11.6 s CPU strávil 11.3 s jen zjednodušováním formule, takže čas nešel na hledání řešení, ale na velikost CNF. Ta záleží na největších klecích: klec o 6 buňkách sama dá přes půl milionu klauzulí. Proto jsem přešel na množiny.
 
-Jako těžkou instanci jsem vybral `hard_9x9.txt` (klece 2-6, seed 3). Podle `--stats` z 11.6 s CPU času Glucose stráví 11.3 s zjednodušováním formule a má jen 8 484 konfliktů.
+### Nové kódování (povolené množiny)
+
+Stejných 12 instancí 9x9 má teď 13 až 14 tisíc klauzulí (0.2 MB) a Glucose je vyřeší do 0.12 s. Větší mřížky (limit 60 s na jeden běh):
+
+| mřížka | klece | seedy | Glucose CPU |
+|---|---|---|---|
+| 16x16 | 2-4 | 1-3 | 0.3 až 1.7 s |
+| 16x16 | 2-5 | 1-15 | 7x pod 10 s, 2x 10 až 60 s, 6x přes 60 s |
+| 16x16, 25x25 | větší klece | 1-3 | všechno přes 60 s |
+
+Srovnání na `hard_16x16.txt` (16x16, klece 2-5, seed 5), kterou jsem vybral jako těžkou instanci:
+
+| | původní | nové |
+|---|---|---|
+| klauzulí | 12 647 143 | 143 210 |
+| `formula.cnf` | 384 MB | 2.2 MB |
+| Glucose CPU | 57.4 s | 12.4 s |
+| celkem | 74.4 s | 12.6 s |
 
 #### Závěr
 
-S mým kódováním součtů nezáleží tolik na tom, jak těžké je najít řešení, ale hlavně na tom, jak velká je CNF. A ta záleží na velikosti největších klecí, ne na jejich počtu - `hard_9x9.txt` má méně klecí než `medium_9x9.txt`, ale má 6 klecí o 6 buňkách a každá z nich sama dá přes půl milionu klauzulí. Pro větší instance by bylo potřeba kódování přes povolené množiny.
+S množinami je CNF o 2 až 3 řády menší a 9x9 je pro Glucose triviální. Hranice je teď u 16x16 s klecemi do 5 buněk, kde už je těžké samotné hledání řešení, ne velikost formule.
